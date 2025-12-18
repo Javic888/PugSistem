@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pug Store RGB</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:linear-gradient(90deg,#ff0096,#00ffff,#00ff64);
+  background-size:400% 400%;
+  animation:fondo 10s infinite alternate;
+  color:white;
+}
+@keyframes fondo{
+  0%{background-position:0% 50%}
+  100%{background-position:100% 50%}
+}
+
+header{
+  display:none;
+  justify-content:space-between;
+  padding:10px;
+  background:#0008;
+}
+
+button{
+  padding:8px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+}
+
+section{display:none;padding:20px}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:10px;
+}
+
+.card{
+  background:#111;
+  padding:15px;
+  border-radius:15px;
+  border:2px solid cyan;
+}
+
+.price{color:#0f0}
+
+/* LOGIN */
+#loginBox{
+  position:fixed;
+  inset:0;
+  background:#000;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  z-index:9999;
+}
+
+/* CARRITO */
+#cartBtn{
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  width:60px;
+  height:60px;
+  border-radius:50%;
+  background:#ff00ff;
+  color:white;
+  font-size:20px;
+  display:none;
+}
+
+/* ADMIN */
+#adminPanel{
+  background:#000c;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="loginBox">
+  <div style="background:#111;padding:20px;border-radius:15px;">
+    <h2>🔐 Iniciar Sesión</h2>
+    <input id="user" placeholder="Usuario"><br><br>
+    <input id="pass" type="password" placeholder="Contraseña"><br><br>
+    <button onclick="login()">Entrar</button>
+    <p id="error" style="color:red"></p>
+  </div>
+</div>
+
+<header id="header">
+  <div>
+    <button onclick="mostrar('inicio')">🏠 Inicio</button>
+    <button onclick="mostrar('juegos')">🎮 Juegos</button>
+    <button id="adminBtn" onclick="mostrar('adminPanel')" style="display:none">🛠 Admin</button>
+  </div>
+  <div id="userInfo"></div>
+</header>
+
+<section id="inicio">
+  <h1>🔥 Bienvenido a Pug Store 🔥</h1>
+</section>
+
+<section id="juegos">
+  <h2>🎮 Juegos</h2>
+  <div class="grid">
+    <div class="card">MCPE<br><span class="price">60</span><br>
+      <button onclick="addCart(60)">Comprar</button>
+    </div>
+    <div class="card">GTA SA<br><span class="price">120</span><br>
+      <button onclick="addCart(120)">Comprar</button>
+    </div>
+    <div class="card">FIFA 24<br><span class="price">130</span><br>
+      <button onclick="addCart(130)">Comprar</button>
+    </div>
+  </div>
+</section>
+
+<section id="adminPanel">
+  <h2>🛠 Panel Admin</h2>
+  <div id="adminUsers"></div>
+</section>
+
+<button id="cartBtn" onclick="pagar()">🛒 <span id="count">0</span></button>
+
+<script>
+let usuarios={
+  "JESUS":{pass:"JESUS9012",monedas:50},
+  "PABLO":{pass:"PABLO7929",monedas:300},
+  "ADMIN":{pass:"ADMIN1234",monedas:9999}
+};
+
+let actual=null;
+let carrito=0;
+
+function login(){
+  let u=document.getElementById("user").value.toUpperCase();
+  let p=document.getElementById("pass").value;
+
+  if(usuarios[u] && usuarios[u].pass===p){
+    actual=u;
+
+    document.getElementById("loginBox").style.display="none";
+    document.getElementById("header").style.display="flex";
+    document.getElementById("cartBtn").style.display="block";
+
+    document.getElementById("userInfo").innerText =
+      u+" 🪙 "+usuarios[u].monedas;
+
+    mostrar("inicio");
+
+    if(u==="ADMIN"){
+      document.getElementById("adminBtn").style.display="inline-block";
+      cargarAdmin();
+    }
+  }else{
+    document.getElementById("error").innerText="Datos incorrectos";
+  }
+}
+
+function mostrar(id){
+  document.querySelectorAll("section").forEach(s=>s.style.display="none");
+  document.getElementById(id).style.display="block";
+}
+
+function addCart(precio){
+  carrito+=precio;
+  document.getElementById("count").innerText=carrito;
+}
+
+function pagar(){
+  if(carrito===0) return alert("Carrito vacío");
+
+  if(carrito>usuarios[actual].monedas){
+    alert("❌ No tienes suficientes PugCoins");
+    return;
+  }
+
+  usuarios[actual].monedas-=carrito;
+  document.getElementById("userInfo").innerText =
+    actual+" 🪙 "+usuarios[actual].monedas;
+
+  carrito=0;
+  document.getElementById("count").innerText=0;
+  alert("✅ Compra realizada");
+}
+
+function cargarAdmin(){
+  let html="";
+  for(let u in usuarios){
+    html+=`${u} → ${usuarios[u].monedas} 🪙<br>`;
+  }
+  document.getElementById("adminUsers").innerHTML=html;
+}
+</script>
+
+</body>
+</html>
